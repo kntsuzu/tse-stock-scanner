@@ -1,0 +1,24 @@
+{
+    "name": "東証銘柄スキャナー",
+    "short_name": "TSE Scanner",
+    "description": "東証全上場銘柄の10指標テクニカル分析。買いシグナルランキング。",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0a0e1a",
+    "theme_color": "#6366f1",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/static/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

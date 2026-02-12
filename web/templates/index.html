@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+    <title>東証銘柄スキャナー | 買いシグナルランキング</title>
+    <meta name="description" content="東証全上場銘柄の10指標テクニカル分析。全業種横断の買いシグナルランキング。">
+
+    <!-- PWA & iOS -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TSE Scanner">
+    <meta name="theme-color" content="#0a0e1a">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">📈</span>
+                <div>
+                    <h1>TSE Scanner</h1>
+                    <p class="logo-sub">買いシグナルランキング</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-help" onclick="openManual()" aria-label="使い方">
+                    <span>❓</span>
+                    <span class="help-text">使い方</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- モード切替タブ -->
+        <div class="mode-tabs">
+            <button class="tab active" data-mode="sector" onclick="switchMode('sector')">
+                🏢 業種別
+            </button>
+            <button class="tab" data-mode="all" onclick="switchMode('all')">
+                🌐 全業種ランキング
+            </button>
+        </div>
+
+        <!-- コントロールパネル -->
+        <section class="control-panel">
+            <div class="control-card">
+                <div class="control-header">
+                    <h2>🔍 スキャン設定</h2>
+                    <p id="mode-description">業種を選択してスキャンを実行</p>
+                </div>
+                <div class="control-body">
+                    <div class="form-group" id="sector-group">
+                        <label for="sector-select">業種を選択</label>
+                        <select id="sector-select" disabled>
+                            <option value="">読み込み中...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="top-count">表示件数</label>
+                        <select id="top-count">
+                            <option value="10">上位 10 銘柄</option>
+                            <option value="20" selected>上位 20 銘柄</option>
+                            <option value="30">上位 30 銘柄</option>
+                            <option value="50">上位 50 銘柄</option>
+                        </select>
+                    </div>
+                    <button id="scan-btn" class="btn-scan" disabled>
+                        <span class="btn-icon">🚀</span>
+                        <span class="btn-text">スキャン開始</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="control-card score-legend">
+                <div class="control-header">
+                    <h2>📊 スコア配分（100点満点）</h2>
+                </div>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:48%;--bar-color:var(--accent-gold)"></div><span
+                            class="legend-label">ゴールデンクロス</span><span class="legend-score">12pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:40%;--bar-color:var(--accent-cyan)"></div><span
+                            class="legend-label">RSI（反発）</span><span class="legend-score">10pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:40%;--bar-color:var(--accent-purple)"></div><span
+                            class="legend-label">MACD</span><span class="legend-score">10pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:40%;--bar-color:var(--accent-green)"></div><span
+                            class="legend-label">ボリンジャーバンド</span><span class="legend-score">10pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:48%;--bar-color:var(--accent-orange)"></div><span
+                            class="legend-label">出来高急増</span><span class="legend-score">12pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:40%;--bar-color:#ec4899"></div><span
+                            class="legend-label">ストキャスティクス</span><span class="legend-score">10pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:40%;--bar-color:#14b8a6"></div><span
+                            class="legend-label">一目均衡表</span><span class="legend-score">10pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:32%;--bar-color:#f43f5e"></div><span
+                            class="legend-label">ADX</span><span class="legend-score">8pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:32%;--bar-color:#8b5cf6"></div><span
+                            class="legend-label">MA乖離率</span><span class="legend-score">8pt</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-bar" style="--bar-width:40%;--bar-color:#06b6d4"></div><span
+                            class="legend-label">Williams %R</span><span class="legend-score">10pt</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ローディング -->
+        <section id="loading-section" class="loading-section hidden">
+            <div class="loading-card">
+                <div class="spinner"></div>
+                <h3 id="loading-title">スキャン実行中...</h3>
+                <p id="loading-text">データを取得しています。</p>
+                <div class="loading-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 結果セクション -->
+        <section id="result-section" class="result-section hidden">
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <span class="summary-icon">🏢</span>
+                    <div>
+                        <p class="summary-label" id="summary-label-sector">対象業種</p>
+                        <p class="summary-value" id="result-sector">-</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon">✅</span>
+                    <div>
+                        <p class="summary-label">分析完了</p>
+                        <p class="summary-value" id="result-analyzed">-</p>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon">🏆</span>
+                    <div>
+                        <p class="summary-label">最高スコア</p>
+                        <p class="summary-value" id="result-top-score">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- モバイル: カード表示 / デスクトップ: テーブル表示 -->
+            <div class="ranking-card">
+                <div class="ranking-header">
+                    <h2 id="ranking-title">🏆 買いシグナルランキング</h2>
+                    <p id="ranking-timestamp"></p>
+                </div>
+
+                <!-- モバイルカードリスト -->
+                <div id="ranking-cards" class="ranking-cards-list"></div>
+
+                <!-- デスクトップテーブル -->
+                <div class="table-container">
+                    <table id="ranking-table">
+                        <thead>
+                            <tr id="table-header-row"></tr>
+                        </thead>
+                        <tbody id="ranking-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- エラー -->
+        <section id="error-section" class="error-section hidden">
+            <div class="error-card">
+                <span class="error-icon">⚠️</span>
+                <h3>エラーが発生しました</h3>
+                <p id="error-message"></p>
+                <button onclick="document.getElementById('error-section').classList.add('hidden')"
+                    class="btn-retry">閉じる</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== マニュアルモーダル ========== -->
+    <div id="manual-modal" class="modal-overlay hidden" onclick="closeManualOutside(event)">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📖 使い方ガイド</h2>
+                <button class="modal-close" onclick="closeManual()">✕</button>
+            </div>
+            <div class="modal-body">
+                <section class="manual-section">
+                    <h3>🚀 基本的な使い方</h3>
+                    <div class="manual-steps">
+                        <div class="step"><span class="step-num">1</span>
+                            <p>「業種別」または「全業種ランキング」を選択</p>
+                        </div>
+                        <div class="step"><span class="step-num">2</span>
+                            <p>業種別の場合は対象業種をプルダウンから選択</p>
+                        </div>
+                        <div class="step"><span class="step-num">3</span>
+                            <p>「スキャン開始」をタップ → 結果表示</p>
+                        </div>
+                    </div>
+                    <div class="manual-tip">
+                        <strong>💡 iPhoneで使う:</strong> Safariの「ホーム画面に追加」で、アプリのように使えます。
+                    </div>
+                </section>
+
+                <section class="manual-section">
+                    <h3>📊 10指標の意味</h3>
+                    <div class="indicator-list">
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(245,158,11,0.15);color:#f59e0b;border-color:rgba(245,158,11,0.3)">GC</span>
+                                <span class="ind-name">ゴールデンクロス（12点）</span>
+                            </div>
+                            <p>短期移動平均線（5日）が長期移動平均線（25日）を<strong>下から上に抜ける</strong>現象。<strong>上昇トレンド転換</strong>の代表的なシグナルです。
+                            </p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(6,182,212,0.15);color:#06b6d4;border-color:rgba(6,182,212,0.3)">RSI</span>
+                                <span class="ind-name">RSI - 相対力指数（10点）</span>
+                            </div>
+                            <p>過去14日間の値動きから「売られすぎか、買われすぎか」を0〜100で数値化。<strong>RSI 30以下</strong>で売られすぎ→反発期待の買いシグナル。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(168,85,247,0.15);color:#a855f7;border-color:rgba(168,85,247,0.3)">MACD</span>
+                                <span class="ind-name">MACD（10点）</span>
+                            </div>
+                            <p>短期と長期の指数移動平均の差。MACDラインがシグナルラインを<strong>下から上抜け</strong>すると買いシグナル。トレンドの方向と強さを判定します。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(16,185,129,0.15);color:#10b981;border-color:rgba(16,185,129,0.3)">BB</span>
+                                <span class="ind-name">ボリンジャーバンド（10点）</span>
+                            </div>
+                            <p>株価の統計的な上下限を示すバンド。-2σ（下限）付近まで下がった後に<strong>反発</strong>するパターンを検出。逆張り買いのタイミング判定に使います。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(249,115,22,0.15);color:#f97316;border-color:rgba(249,115,22,0.3)">Vol</span>
+                                <span class="ind-name">出来高急増（12点）</span>
+                            </div>
+                            <p>直近20日の平均と比べて出来高が<strong>1.5倍以上に急増</strong>しているかを検出。株価上昇を伴う出来高急増は、大口の買い参入や材料出現を示唆します。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(236,72,153,0.15);color:#ec4899;border-color:rgba(236,72,153,0.3)">Sto</span>
+                                <span class="ind-name">ストキャスティクス（10点）</span>
+                            </div>
+                            <p>現在値が一定期間の高値・安値の範囲内でどの位置にあるかを示す。%Kが%Dを<strong>20以下の売られすぎ圏で上抜け</strong>すると強い買いシグナルです。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(20,184,166,0.15);color:#14b8a6;border-color:rgba(20,184,166,0.3)">一目</span>
+                                <span class="ind-name">一目均衡表（10点）</span>
+                            </div>
+                            <p>日本発の伝統的テクニカル指標。転換線・基準線・雲で構成。株価が<strong>雲を上抜け</strong>すると強い買いサイン。雲の上にいる間は上昇トレンド継続を示します。
+                            </p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(244,63,94,0.15);color:#f43f5e;border-color:rgba(244,63,94,0.3)">ADX</span>
+                                <span class="ind-name">ADX - トレンド強度（8点）</span>
+                            </div>
+                            <p>トレンドの強さを0〜100で数値化。ADX 25以上で明確なトレンドあり。<strong>+DI > -DI</strong>なら上昇トレンド。ADX
+                                40以上は非常に強いトレンドです。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(139,92,246,0.15);color:#8b5cf6;border-color:rgba(139,92,246,0.3)">乖離</span>
+                                <span class="ind-name">移動平均乖離率（8点）</span>
+                            </div>
+                            <p>現在の株価が25日移動平均から何%離れているかを示す。<strong>大きなマイナス乖離（-5%以下）</strong>は売られすぎで反発が期待できるポイントです。</p>
+                        </div>
+                        <div class="indicator-item">
+                            <div class="ind-header">
+                                <span class="ind-badge"
+                                    style="background:rgba(6,182,212,0.15);color:#22d3ee;border-color:rgba(6,182,212,0.3)">WR</span>
+                                <span class="ind-name">Williams %R（10点）</span>
+                            </div>
+                            <p>RSIに似た逆張り指標。0〜-100の範囲で<strong>-80以下が売られすぎ</strong>。-80以下から反発する動きを捉えて買いシグナルとします。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="manual-section">
+                    <h3>🏷️ シグナルタグの意味</h3>
+                    <div class="tag-guide">
+                        <div class="tag-item"><span class="signal-tag tag-gc">GC✨</span><span>ゴールデンクロス発生</span></div>
+                        <div class="tag-item"><span
+                                class="signal-tag tag-rsi">RSI28</span><span>RSI売られすぎ（値は実際の数値）</span></div>
+                        <div class="tag-item"><span class="signal-tag tag-macd">MACD↑</span><span>MACDの買いクロス</span>
+                        </div>
+                        <div class="tag-item"><span class="signal-tag tag-vol">V2.3x</span><span>出来高が平均の2.3倍</span>
+                        </div>
+                        <div class="tag-item"><span class="signal-tag tag-stoch">Sto↑</span><span>ストキャスティクス買いクロス</span>
+                        </div>
+                        <div class="tag-item"><span class="signal-tag tag-ichimoku">雲抜</span><span>一目均衡表の雲を上抜け</span>
+                        </div>
+                        <div class="tag-item"><span class="signal-tag tag-ichimoku">雲上</span><span>一目均衡表の雲の上に位置</span>
+                        </div>
+                        <div class="tag-item"><span class="signal-tag tag-wr">WR↑</span><span>Williams
+                                %Rが売られすぎから反発</span></div>
+                    </div>
+                </section>
+
+                <section class="manual-section">
+                    <h3>⚠️ 注意事項</h3>
+                    <ul class="manual-caution">
+                        <li>本ツールは投資助言ではありません</li>
+                        <li>スコアが高い＝確実に利益が出るわけではありません</li>
+                        <li>株価データは約20分の遅延があります</li>
+                        <li>最終的な投資判断はご自身の責任でお願いします</li>
+                        <li>テクニカル分析は万能ではなく、ファンダメンタルズ分析と併用することを推奨します</li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>⚠️ 投資助言ではありません。投資判断はご自身の責任で。</p>
+        <p>データ: JPX/Yahoo Finance | 20分遅延 | 10指標テクニカル分析</p>
+    </footer>
+
+    <script>
+        // ========== PWA Service Worker 登録 ==========
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => { });
+        }
+
+        // ========== State & Elements ==========
+        const state = { sectors: [], scanning: false, mode: 'sector' };
+        const els = {
+            sectorSelect: document.getElementById('sector-select'),
+            sectorGroup: document.getElementById('sector-group'),
+            topCount: document.getElementById('top-count'),
+            scanBtn: document.getElementById('scan-btn'),
+            loadingSection: document.getElementById('loading-section'),
+            loadingTitle: document.getElementById('loading-title'),
+            loadingText: document.getElementById('loading-text'),
+            progressFill: document.getElementById('progress-fill'),
+            resultSection: document.getElementById('result-section'),
+            errorSection: document.getElementById('error-section'),
+            errorMessage: document.getElementById('error-message'),
+            rankingBody: document.getElementById('ranking-body'),
+            rankingCards: document.getElementById('ranking-cards'),
+            resultSector: document.getElementById('result-sector'),
+            resultAnalyzed: document.getElementById('result-analyzed'),
+            resultTopScore: document.getElementById('result-top-score'),
+            rankingTimestamp: document.getElementById('ranking-timestamp'),
+            rankingTitle: document.getElementById('ranking-title'),
+            modeDescription: document.getElementById('mode-description'),
+            summaryLabelSector: document.getElementById('summary-label-sector'),
+            tableHeaderRow: document.getElementById('table-header-row'),
+        };
+
+        // ========== Manual Modal ==========
+        function openManual() { document.getElementById('manual-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        function closeManual() { document.getElementById('manual-modal').classList.add('hidden'); document.body.style.overflow = ''; }
+        function closeManualOutside(e) { if (e.target === e.currentTarget) closeManual(); }
+
+        // ========== Mode Switch ==========
+        function switchMode(mode) {
+            state.mode = mode;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-mode="${mode}"]`).classList.add('active');
+            if (mode === 'all') {
+                els.sectorGroup.style.display = 'none';
+                els.modeDescription.textContent = '全業種の各TOP5を統合してスコア順にランキング';
+                els.scanBtn.querySelector('.btn-text').textContent = '🌐 全業種スキャン開始';
+            } else {
+                els.sectorGroup.style.display = '';
+                els.modeDescription.textContent = '業種を選択してスキャンを実行';
+                els.scanBtn.querySelector('.btn-text').textContent = 'スキャン開始';
+            }
+        }
+
+        // ========== Init ==========
+        async function init() {
+            try {
+                const res = await fetch('/api/sectors');
+                const data = await res.json();
+                if (data.success) {
+                    state.sectors = data.sectors;
+                    els.sectorSelect.innerHTML = '<option value="">--- 業種を選択 ---</option>';
+                    data.sectors.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s; opt.textContent = s;
+                        els.sectorSelect.appendChild(opt);
+                    });
+                    els.sectorSelect.disabled = false;
+                    els.scanBtn.disabled = false;
+                } else {
+                    showError('業種一覧の取得失敗: ' + data.error);
+                }
+            } catch (err) {
+                showError('サーバー接続失敗。');
+            }
+        }
+
+        // ========== Scan ==========
+        async function runScan() {
+            if (state.scanning) return;
+            if (state.mode === 'sector' && !els.sectorSelect.value) {
+                showError('業種を選択してください。'); return;
+            }
+            state.scanning = true;
+            els.scanBtn.disabled = true;
+            els.resultSection.classList.add('hidden');
+            els.errorSection.classList.add('hidden');
+            els.loadingSection.classList.remove('hidden');
+
+            const topN = els.topCount.value;
+            let url, loadingMessages;
+
+            if (state.mode === 'all') {
+                url = `/api/scan-all?top=${topN}&top_per_sector=5`;
+                els.loadingTitle.textContent = '🌐 全業種スキャン中...';
+                loadingMessages = ['銘柄一覧取得中...', '各業種データ取得中...', 'テクニカル分析中...', '結果を統合中...', 'もう少し...'];
+            } else {
+                const sector = els.sectorSelect.value;
+                url = `/api/scan?sector=${encodeURIComponent(sector)}&top=${topN}`;
+                els.loadingTitle.textContent = 'スキャン実行中...';
+                loadingMessages = ['銘柄データ取得中...', '株価ダウンロード中...', '10指標を計算中...'];
+            }
+
+            let progress = 0;
+            const iv = setInterval(() => {
+                progress = Math.min(progress + Math.random() * 2, 92);
+                els.progressFill.style.width = progress + '%';
+                const idx = Math.floor(progress / (90 / loadingMessages.length));
+                if (idx < loadingMessages.length) els.loadingText.textContent = loadingMessages[idx];
+            }, 600);
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                clearInterval(iv);
+                els.progressFill.style.width = '100%';
+                if (data.success) setTimeout(() => displayResults(data), 200);
+                else showError(data.error);
+            } catch (err) {
+                clearInterval(iv);
+                showError('スキャンエラー: ' + err.message);
+            } finally {
+                state.scanning = false;
+                els.scanBtn.disabled = false;
+                els.scanBtn.querySelector('.btn-text').textContent =
+                    state.mode === 'all' ? '🌐 全業種スキャン開始' : 'スキャン開始';
+                setTimeout(() => els.loadingSection.classList.add('hidden'), 200);
+            }
+        }
+
+        // ========== Display Results ==========
+        function displayResults(data) {
+            const isAll = data.mode === 'all';
+
+            if (isAll) {
+                els.summaryLabelSector.textContent = '対象業種数';
+                els.resultSector.textContent = data.total_sectors + '業種';
+                els.resultAnalyzed.textContent = data.total_analyzed + '社';
+                els.rankingTitle.textContent = '🌐 全業種クロスランキング';
+            } else {
+                els.summaryLabelSector.textContent = '対象業種';
+                els.resultSector.textContent = data.sector;
+                els.resultAnalyzed.textContent = data.analyzed_stocks + '社';
+                els.rankingTitle.textContent = '🏆 ' + data.sector;
+            }
+            els.resultTopScore.textContent =
+                data.ranking.length > 0 ? data.ranking[0].total_score + '点' : '-';
+
+            const now = new Date();
+            els.rankingTimestamp.textContent =
+                `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            // --- Desktop Table ---
+            const thData = [['th-rank', '順位'], ['th-code', 'コード'], ['th-name', '銘柄名']];
+            if (isAll) thData.push(['th-sector', '業種']);
+            thData.push(
+                ['th-price', '株価'], ['th-change', '前日比'], ['th-score', 'スコア'],
+                ['th-sub', 'GC'], ['th-sub', 'RSI'], ['th-sub', 'MCD'], ['th-sub', 'BB'],
+                ['th-sub', 'Vol'], ['th-sub', 'Sto'], ['th-sub', '一目'], ['th-sub', 'ADX'],
+                ['th-sub', '乖離'], ['th-sub', 'WR'], ['th-signals', 'シグナル']
+            );
+            els.tableHeaderRow.innerHTML = thData.map(([c, l]) => `<th class="${c}">${l}</th>`).join('');
+            els.rankingBody.innerHTML = '';
+
+            // --- Mobile Cards ---
+            els.rankingCards.innerHTML = '';
+
+            data.ranking.forEach((item, idx) => {
+                // Signal tags
+                const sigs = [];
+                if (item.gc_detail) sigs.push('<span class="signal-tag tag-gc">GC✨</span>');
+                if (item.rsi_value && item.rsi_value <= 30) sigs.push(`<span class="signal-tag tag-rsi">RSI${Math.round(item.rsi_value)}</span>`);
+                if (item.macd_cross) sigs.push('<span class="signal-tag tag-macd">MACD↑</span>');
+                if (item.vol_ratio >= 1.5) sigs.push(`<span class="signal-tag tag-vol">V${item.vol_ratio.toFixed(1)}x</span>`);
+                if (item.stoch_cross) sigs.push('<span class="signal-tag tag-stoch">Sto↑</span>');
+                if (item.ichimoku_cloud) sigs.push(`<span class="signal-tag tag-ichimoku">${item.ichimoku_cloud}</span>`);
+                if (item.wr_value != null && item.wr_value <= -80) sigs.push('<span class="signal-tag tag-wr">WR↑</span>');
+                const sigH = sigs.join('') || '<span class="no-signal">-</span>';
+
+                const chgC = item.change_pct >= 0 ? 'positive' : 'negative';
+                const chgS = (item.change_pct >= 0 ? '+' : '') + item.change_pct.toFixed(2) + '%';
+                let rankD = item.rank;
+                if (item.rank === 1) rankD = '🥇';
+                else if (item.rank === 2) rankD = '🥈';
+                else if (item.rank === 3) rankD = '🥉';
+
+                const sw = item.total_score;
+                let sc = 'var(--score-low)';
+                if (sw >= 50) sc = 'var(--score-high)';
+                else if (sw >= 30) sc = 'var(--score-mid)';
+
+                // Desktop row
+                const tr = document.createElement('tr');
+                tr.style.animationDelay = `${idx * 0.03}s`;
+                tr.classList.add('row-animate');
+                const sectorTd = isAll ? `<td class="td-sector"><span class="sector-badge">${item.sector}</span></td>` : '';
+                tr.innerHTML = `
+                    <td class="td-rank">${rankD}</td>
+                    <td class="td-code">${item.code}</td>
+                    <td class="td-name">${item.name}</td>
+                    ${sectorTd}
+                    <td class="td-price">¥${item.price.toLocaleString()}</td>
+                    <td class="td-change ${chgC}">${chgS}</td>
+                    <td class="td-score"><div class="score-cell"><span class="score-num">${sw}</span><div class="score-bar-bg"><div class="score-bar-fill" style="width:${sw}%;background:${sc}"></div></div></div></td>
+                    <td class="td-sub-score">${item.gc_score}</td>
+                    <td class="td-sub-score">${item.rsi_score}</td>
+                    <td class="td-sub-score">${item.macd_score}</td>
+                    <td class="td-sub-score">${item.bb_score}</td>
+                    <td class="td-sub-score">${item.vol_score}</td>
+                    <td class="td-sub-score">${item.stoch_score}</td>
+                    <td class="td-sub-score">${item.ichimoku_score}</td>
+                    <td class="td-sub-score">${item.adx_score}</td>
+                    <td class="td-sub-score">${item.ma_dev_score}</td>
+                    <td class="td-sub-score">${item.wr_score}</td>
+                    <td class="td-signals">${sigH}</td>
+                `;
+                els.rankingBody.appendChild(tr);
+
+                // Mobile card
+                const sectorBadge = isAll ? `<span class="sector-badge">${item.sector}</span>` : '';
+                const card = document.createElement('div');
+                card.className = 'stock-card row-animate';
+                card.style.animationDelay = `${idx * 0.04}s`;
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="card-rank">${rankD}</div>
+                        <div class="card-info">
+                            <div class="card-name">${item.name}</div>
+                            <div class="card-code">${item.code} ${sectorBadge}</div>
+                        </div>
+                        <div class="card-score-wrap">
+                            <div class="card-score" style="background:${sc}">${sw}</div>
+                            <div class="card-score-label">/ 100</div>
+                        </div>
+                    </div>
+                    <div class="card-price-row">
+                        <span class="card-price">¥${item.price.toLocaleString()}</span>
+                        <span class="card-change ${chgC}">${chgS}</span>
+                    </div>
+                    <div class="card-indicators">
+                        <div class="ind-grid">
+                            <div class="ind-cell"><span class="ind-label">GC</span><span class="ind-val">${item.gc_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">RSI</span><span class="ind-val">${item.rsi_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">MCD</span><span class="ind-val">${item.macd_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">BB</span><span class="ind-val">${item.bb_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">Vol</span><span class="ind-val">${item.vol_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">Sto</span><span class="ind-val">${item.stoch_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">一目</span><span class="ind-val">${item.ichimoku_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">ADX</span><span class="ind-val">${item.adx_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">乖離</span><span class="ind-val">${item.ma_dev_score}</span></div>
+                            <div class="ind-cell"><span class="ind-label">WR</span><span class="ind-val">${item.wr_score}</span></div>
+                        </div>
+                    </div>
+                    <div class="card-signals">${sigH}</div>
+                `;
+                els.rankingCards.appendChild(card);
+            });
+
+            els.resultSection.classList.remove('hidden');
+            els.resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showError(msg) {
+            els.errorMessage.textContent = msg;
+            els.errorSection.classList.remove('hidden');
+            els.loadingSection.classList.add('hidden');
+        }
+
+        els.scanBtn.addEventListener('click', runScan);
+        init();
+    </script>
+</body>
+
+</html>
